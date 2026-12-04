@@ -419,6 +419,8 @@ function setHtml(id, html) {
 function homeChart(id, config) {
   const ctx = byId(id);
   if (!ctx) return;
+  const empty = !config.data.datasets.some(ds => ds.data.some(v => v));
+  ctx.parentElement.classList.toggle("is-empty", empty);
   const sig = JSON.stringify([config.type, config.data, document.body.getAttribute("data-theme")]);
   if (charts[id] && charts[id]._sig === sig) return;
   if (charts[id]) charts[id].destroy();
@@ -550,15 +552,7 @@ function renderHome() {
                scales: { x: { ...valAxis, stacked: true }, y: { ...catAxis, stacked: true } } }
   });
 
-  // 7. Beban per PIC
-  const pic = top(count(ip, "pic"), 6);
-  homeChart("homePicChart", {
-    type: "bar", plugins: [valueLabels],
-    data: { labels: pic.map(p => p[0]), datasets: [{ data: pic.map(p => p[1]), backgroundColor: c.blue, borderRadius: 6, maxBarThickness: 26 }] },
-    options: { indexAxis: "y", plugins: labelPlugin, scales: { x: valAxis, y: catAxis } }
-  });
-
-  // 8. Rincian kegiatan terbaru (urutan sesuai sheet, baris paling bawah dianggap terbaru)
+  // 7. Rincian kegiatan terbaru (urutan sesuai sheet, baris paling bawah dianggap terbaru)
   setHtml("home-rincian", nt.slice(-8).reverse().map((r, i) => `
     <li><span class="num">${i + 1}</span><div><strong>${esc(r.judul) || "-"}</strong><small>${esc(r.tanggal) || "-"} · ${esc(r.jenis) || "-"}${r.tempat ? " · " + esc(r.tempat) : ""}</small></div></li>`).join("")
     || `<p class="empty-note">Belum ada kegiatan.</p>`);
